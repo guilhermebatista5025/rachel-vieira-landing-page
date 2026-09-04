@@ -402,7 +402,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 90px 3rem 5.5rem 5vw;
+  /* Reserve the full height of the floating statistics bar plus breathing room. */
+  padding: 90px 3rem 7rem 5vw;
   z-index: 2;
   overflow: hidden;
 }
