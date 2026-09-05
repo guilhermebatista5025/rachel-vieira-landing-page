@@ -1421,3 +1421,95 @@ img {
 }
 
 
+
+/* Presentation and the six stages of the therapy */
+.jornada-presentation {
+  max-width: 680px;
+  margin: 0 auto 36px;
+}
+.jornada-presentation .video-main-card {
+  aspect-ratio: 16 / 9;
+}
+.modules-heading {
+  margin-bottom: 22px;
+}
+.modules-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--primary-purple);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.modules-heading .section-purple-title {
+  margin-bottom: 8px;
+}
+.modules-heading p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0;
+}
+.modules-carousel.therapy-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  overflow: visible;
+  padding: 0;
+}
+.therapy-modules-grid .carousel-card {
+  aspect-ratio: auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  cursor: default;
+}
+.therapy-modules-grid .carousel-card:hover {
+  transform: translateY(-3px);
+}
+.therapy-modules-grid .card-img-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.therapy-modules-grid .card-gradient-overlay {
+  position: static;
+  background: var(--bg-surface);
+  padding: 20px;
+  flex: 1;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.therapy-modules-grid .module-tag {
+  color: var(--primary-purple);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+}
+.therapy-modules-grid .module-title {
+  color: var(--text-heading);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .modules-carousel.therapy-modules-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .modules-carousel.therapy-modules-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .therapy-modules-grid .card-img-cover {
+    aspect-ratio: 2 / 1;
+  }
+  .therapy-modules-grid .card-gradient-overlay {
+    padding: 18px;
+  }
+  .jornada-presentation {
+    margin-bottom: 28px;
+  }
+}
