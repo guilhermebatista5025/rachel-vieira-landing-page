@@ -204,6 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let isPlaying = true;
       let isMuted = true;
       let updateInterval = null;
+      let videoRequested = false;
 
       const formatVideoTime = value => {
         if (!Number.isFinite(value) || value < 0) return '0:00';
@@ -260,21 +261,16 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       const setupYTPlayer = () => {
+        if (ytPlayer) return;
         ytPlayer = new YT.Player('reflectionsInlineVideo', {
           events: {
             onReady: () => {
-              if (typeof ytPlayer.setPlaybackQuality === 'function') {
-                ytPlayer.setPlaybackQuality('highres');
-              }
               updateMuteControl(ytPlayer.isMuted());
-              updatePlayControl(true);
-              startProgressLoop();
+              updatePlayControl(ytPlayer.getPlayerState() === YT.PlayerState.PLAYING);
+              updateVideoProgress();
             },
             onStateChange: event => {
               if (window.YT && event.data === YT.PlayerState.PLAYING) {
-                if (typeof ytPlayer.setPlaybackQuality === 'function') {
-                  ytPlayer.setPlaybackQuality('highres');
-                }
                 updatePlayControl(true);
                 startProgressLoop();
               } else if (window.YT && (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED)) {
@@ -286,16 +282,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       };
 
-      if (window.YT && window.YT.Player) {
-        setupYTPlayer();
-      } else {
-        const tag = document.createElement('script');
-        tag.src = 'https://www.youtube.com/iframe_api';
-        const firstScript = document.getElementsByTagName('script')[0];
-        if (firstScript && firstScript.parentNode) {
-          firstScript.parentNode.insertBefore(tag, firstScript);
-        } else {
-          document.head.appendChild(tag);
+      const loadReflectionsVideo = () => {
+        if (videoRequested) return;
+        videoRequested = true;
+        if (reflectionsInlineVideo.dataset.src) {
+          reflectionsInlineVideo.src = reflectionsInlineVideo.dataset.src;
+          delete reflectionsInlineVideo.dataset.src;
+        }
+
+        if (window.YT && window.YT.Player) {
+          setupYTPlayer();
+          return;
         }
 
         const prevReady = window.onYouTubeIframeAPIReady;
@@ -303,6 +300,25 @@ document.addEventListener('DOMContentLoaded', () => {
           if (prevReady) prevReady();
           setupYTPlayer();
         };
+
+        if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+          const tag = document.createElement('script');
+          tag.src = 'https://www.youtube.com/iframe_api';
+          tag.async = true;
+          document.head.appendChild(tag);
+        }
+      };
+
+      if ('IntersectionObserver' in window) {
+        const videoObserver = new IntersectionObserver((entries, observer) => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            loadReflectionsVideo();
+            observer.disconnect();
+          }
+        }, { rootMargin: '400px 0px' });
+        videoObserver.observe(reflectionsVideoFrame || reflectionsInlineVideo);
+      } else {
+        loadReflectionsVideo();
       }
 
       if (reflectionsVideoPlay) {
@@ -459,12 +475,17 @@ document.addEventListener('DOMContentLoaded', () => {
   if (appointmentForm) {
     appointmentForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!appointmentForm.reportValidity()) return;
       const name = document.getElementById('fieldName').value.trim();
       const phone = document.getElementById('fieldPhone').value.trim();
       const message = document.getElementById('fieldMessage').value.trim();
 
-      const textMessage = `Olá, Dra. Raquel! Meu nome é ${name}${phone ? ` (${phone})` : ''}. Gostaria de agendar uma consulta.${message ? ' ' + message : ''}`;
+      const textMessage = `Olá, Raquel Vieira Terapeuta! Meu nome é ${name}${phone ? ` (${phone})` : ''}. Gostaria de agendar um atendimento online.${message ? ' ' + message : ''}`;
       const encodedMsg = encodeURIComponent(textMessage);
+
+      // Send only the event name; form contents stay out of the data layer.
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'form_agendamento' });
 
       // WhatsApp link trigger
       const whatsappUrl = `https://wa.me/5533988215629?text=${encodedMsg}`;
