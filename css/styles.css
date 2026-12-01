@@ -1311,22 +1311,14 @@ button {
   gap: 8px;
 }
 
-.footer-credit {
-  margin-top: 24px;
-  text-align: center;
-  font-size: 0.82rem;
-}
-
-.footer-bottom-links a,
-.footer-credit a {
+.footer-bottom-links a {
   color: #b5a99b;
   text-decoration: underline;
   text-underline-offset: 3px;
   transition: var(--transition);
 }
 
-.footer-bottom-links a:hover,
-.footer-credit a:hover {
+.footer-bottom-links a:hover {
   color: #cd9c50;
 }
 
