@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/jornada",
-      "destination": "/pages/jornada.html"
+      "destination": "/pages/jornada"
     }
   ]
 }
